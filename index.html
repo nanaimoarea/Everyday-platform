@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVERYDAY | Your life. A little easier.</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f6faf7;color:#17251f}
+header{background:white;padding:20px;border-bottom:1px solid #ddd}
+nav{max-width:1000px;margin:auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:26px;font-weight:900;color:#16845b}
+button{padding:12px 16px;border:0;border-radius:9px;cursor:pointer;font-weight:bold}
+.primary{background:#16845b;color:white}
+nav button{background:#e8f5ee;color:#16845b}
+main{max-width:1000px;margin:35px auto;padding:0 18px}
+.hero{background:#e8f5ee;padding:35px;border-radius:20px}
+h1{font-size:48px;line-height:1.05;margin:12px 0}
+p{color:#64736b;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:25px}
+.card,.panel{background:white;border:1px solid #e1e9e3;padding:22px;border-radius:15px}
+input{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;margin:7px 0;font-size:16px}
+.hidden{display:none}
+.result,.item{padding:13px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:12px}
+.best{color:#16845b;font-weight:bold}
+footer{text-align:center;padding:30px;color:#64736b}
+@media(max-width:650px){.grid{grid-template-columns:1fr}h1{font-size:38px}.hero{padding:24px}}
+</style>
+</head>
+<body>
+<header>
+<nav>
+<div class="logo">EVERYDAY</div>
+<div>
+<button onclick="page('home')">Home</button>
+<button onclick="page('save')">Save Money</button>
+<button onclick="page('list')">Shopping List</button>
+</div>
+</nav>
+</header>
+
+<main>
+<section id="home">
+<div class="hero">
+<p>EVERYDAY SOLUTIONS</p>
+<h1>Your life.<br>A little easier.</h1>
+<p>Find better prices, organize your shopping and make smarter everyday decisions. Everything in one place.</p>
+<input id="search" placeholder="What are you shopping for?">
+<button class="primary" onclick="search()">Find savings</button>
+</div>
+<h2>What can we help with?</h2>
+<div class="grid">
+<div class="card"><h2>💰 Save money</h2><p>Compare prices and find better value.</p><button class="primary" onclick="page('save')">Explore</button></div>
+<div class="card"><h2>🛒 Shopping list</h2><p>Organize your everyday essentials.</p><button class="primary" onclick="page('list')">Open list</button></div>
+<div class="card"><h2>✨ Everyday tools</h2><p>More helpful services coming soon.</p></div>
+</div>
+<p><strong>Early preview:</strong> Live retailer prices are not connected yet. Price comparisons currently use information entered by shoppers.</p>
+</section>
+
+<section id="save" class="hidden">
+<h1>Save money.</h1>
+<p>Compare the cost per unit of different products.</p>
+<div class="panel">
+<label>Product and store</label>
+<input id="product" placeholder="Example: Diapers - Store A">
+<label>Price in dollars</label>
+<input id="price" type="number" step="0.01" placeholder="24.99">
+<label>Package quantity</label>
+<input id="quantity" type="number" placeholder="100">
+<button class="primary" onclick="compare()">Compare price</button>
+<div id="results"></div>
+</div>
+</section>
+
+<section id="list" class="hidden">
+<h1>Shopping list.</h1>
+<div class="panel">
+<input id="newitem" placeholder="Add a shopping item">
+<button class="primary" onclick="addItem()">Add item</button>
+<div id="items"></div>
+</div>
+</section>
+</main>
+
+<footer>EVERYDAY — Your life. A little easier.</footer>
+
+<script>
+function page(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+}
+function search(){
+page('save');
+document.getElementById('product').value=document.getElementById('search').value;
+}
+let prices=[];
+function compare(){
+let name=document.getElementById('product').value.trim();
+let price=Number(document.getElementById('price').value);
+let quantity=Number(document.getElementById('quantity').value);
+if(!name||price<=0||quantity<=0){alert('Enter a product, price and quantity.');return;}
+prices.push({name,price,quantity,unit:price/quantity});
+prices.sort((a,b)=>a.unit-b.unit);
+let box=document.getElementById('results');
+box.innerHTML='';
+prices.forEach((p,i)=>{
+let row=document.createElement('div');
+row.className='result';
+let left=document.createElement('span');
+left.textContent=p.name+' — $'+p.unit.toFixed(3)+' per unit';
+let right=document.createElement('span');
+right.textContent='$'+p.price.toFixed(2)+(i===0&&prices.length>1?' BEST VALUE':'');
+if(i===0&&prices.length>1)right.className='best';
+row.append(left,right);
+box.append(row);
+});
+}
+let items=JSON.parse(localStorage.getItem('everyday-list')||'[]');
+function render(){
+let box=document.getElementById('items');
+box.innerHTML='';
+items.forEach((item,i)=>{
+let row=document.createElement('div');
+row.className='item';
+let label=document.createElement('span');
+label.textContent=item;
+let remove=document.createElement('button');
+remove.textContent='Remove';
+remove.onclick=()=>{items.splice(i,1);save();};
+row.append(label,remove);
+box.append(row);
+});
+}
+function addItem(){
+let input=document.getElementById('newitem');
+if(!input.value.trim())return;
+items.push(input.value.trim());
+input.value='';
+save();
+}
+function save(){
+localStorage.setItem('everyday-list',JSON.stringify(items));
+render();
+}
+render();
+</script>
+</body>
+</html>
